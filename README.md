@@ -14,6 +14,7 @@
 - YouTube Data API v3로 수집 (Shorts 200개, 롱폼 200개)
 - 재생 시간 60초 이하는 숏폼, 60초 초과는 롱폼으로 구분
 - 변수: `title`, `video_length`, `views`, `likes`, `comments`, `upload_date`, `contents_type`
+- `data_raw.csv`: 수집 원본 400개
 - `data_preprocessed.csv`: 이상치 제거 후 320개 + 파생 변수 2개 (`like_rate`, `comment_rate`)
 
 ## 내 역할
@@ -31,7 +32,7 @@
 ## 분석 과정
 
 **1. 이상치 제거 (IQR)**\
-숏폼과 롱폼은 조회수 규모가 달라서 그룹을 나눠 IQR을 따로 계산함. 조회수, 좋아요 수, 댓글 수 중 하나라도 [Q1 − 1.5·IQR, Q3 + 1.5·IQR] 밖이면 제거함.\
+숏폼과 롱폼은 조회수 규모가 달라서 그룹을 나눠 IQR을 따로 계산함. 그룹 안에서 조회수, 좋아요 수, 댓글 수 순서로 [Q1 − 1.5·IQR, Q3 + 1.5·IQR] 밖의 행을 제거했고, 각 단계의 IQR은 앞 단계에서 남은 데이터로 다시 계산함.\
 → 400개에서 320개로 줄어듦 (숏폼 155개, 롱폼 165개)
 
 **2. 파생 변수**\
@@ -72,6 +73,9 @@
 | 파일 | 내용 |
 |---|---|
 | `collect_data.ipynb` | 데이터 수집 코드 (팀원 작성, YouTube Data API v3). API 키는 삭제했으며 실행하려면 본인 키가 필요함 |
+| `data_raw.csv` | 수집 원본 400개 (수집 당시 파일명 `youtube_data_result2.csv`) |
+| `reproduce_preprocessing.ipynb` | `data_raw.csv`에서 `data_preprocessed.csv`를 만드는 전처리를 다시 실행한 노트북. 결과가 저장된 파일과 바이트 단위로 같은지 확인함 |
 | `data_preprocessed.csv` | 이상치 제거 후 데이터 320개 |
-| `report.pdf` | 분석 보고서 |
 | `reproduce_model.ipynb` | 위 모델링 과정을 `data_preprocessed.csv`로 다시 실행해 결과를 재현한 노트북 |
+| `data_raw_round1.csv`, `data_preprocessed_round1.csv` | 표본을 늘리기 전 1차 수집분 120개와 그 전처리 결과 95개 |
+| `report.pdf` | 분석 보고서 |
